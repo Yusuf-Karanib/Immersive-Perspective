@@ -1,0 +1,34 @@
+Build an immersive, perspective-driven 'Interactive Showcase' website template for an exotic car dealership. This is a static HTML/CSS/JS template. Do NOT use React or complex frameworks. The core interaction must feel like a 3D character selection from a AAA video game.
+
+STRICT DESIGN SYSTEM (The Immersive Stage):
+
+Backgrounds: Absolute high-gloss black (#000000). No subtle grids. The background must create infinite depth. Use subtle, perspective-oriented floor lines (e.g., thin grey glowing grids) that converge toward the center of the screen to suggest a massive, endless stage.
+
+Typography: Bold, clean, and tight-scale 'Inter'. Large, stacked headings must use high-contrast white. Body text must be minimal and light grey (#AFAFAF).
+
+Accents: Electric Cyan (#00E6FF) for the primary interaction elements and highlights. Use this sparingly on buttons or interactive floor accents to keep it grounded.
+
+PAGE STRUCTURE:
+
+Header: Minimal, transparent sticky navbar. Logo (geometric/cyan) on the left. Rightsized links (Showroom, Sourcing). On the right, EN|AR and a 'LOGIN' link.
+
+The Immersive Stage (Central Hero):
+
+This whole section is a carousel viewed in perspective.
+
+The Selected Car: A single, stunning supercar (use the Lamborghini Temerario reference URL: https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a for the central car) is centered and perfectly lit on a subtly glowing cyan floor panel.
+
+Depth Previews: The next and previous supercars in the list are visible on the far left and right edges, but are slightly scaled down, blurred (depth-of-field effect), and faded (lower opacity) to create true perspective depth.
+
+Data Overlays:
+
+Large, white, bold text positioned behind or to the side of the central car reading: "YOU CAN'T HIDE WHO YOU ARE".
+
+CTAs: Below the car, two key buttons: A solid electric cyan button with a special gear icon 'CONFIGURE NOW' and a simple ghost button with an arrow 'EXPLORE DETAILS'.
+
+Side Controls: Large, geometric < and > arrows are placed on the far left and right. When clicked, the old car spins off-stage with a cinematic animation, and the new selected car spins on-stage, becoming sharp and center.
+
+Car Selector UI (Minimap): At the bottom center, a row of very small, glowing car profile icons (like an exotic car minimap). The currently selected car's icon has a subtle cyan glow.
+
+DATA REQUIREMENTS:
+Populate the carousel with 3 distinct exotic supercars (e.g., Lamborghini Temerario, Ferrari F8 Tributo, Porsche 911 GT3). The template must look like a finished, live game-character selection screen."
