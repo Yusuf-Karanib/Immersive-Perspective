@@ -129,6 +129,11 @@ html, body, #root {
   overflow: hidden;
 }
 
+@keyframes grid-scroll {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to   { background-position: 0 0, 0 0, 0 200px; }
+}
+
 .floor-grid {
   position: absolute;
   inset: 0;
@@ -138,19 +143,21 @@ html, body, #root {
       90deg,
       transparent,
       transparent calc(8% - 1px),
-      rgba(255,255,255,0.035) calc(8% - 1px),
-      rgba(255,255,255,0.035) 8%
+      rgba(255,255,255,0.04) calc(8% - 1px),
+      rgba(255,255,255,0.04) 8%
     ),
     repeating-linear-gradient(
       0deg,
       transparent,
       transparent calc(10% - 1px),
-      rgba(255,255,255,0.028) calc(10% - 1px),
-      rgba(255,255,255,0.028) 10%
+      rgba(255,255,255,0.032) calc(10% - 1px),
+      rgba(255,255,255,0.032) 10%
     );
+  background-size: 100% 100%, 100% 100%, 100% 10%;
   transform: perspective(600px) rotateX(55deg) translateY(25%);
   transform-origin: bottom center;
   mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.4) 30%, rgba(0,0,0,0.9) 100%);
+  animation: grid-scroll 3s linear infinite;
 }
 
 .floor-glow {
