@@ -20,20 +20,24 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 
 ### Exotic Car Showcase (`artifacts/car-showcase`)
 - **Preview Path**: `/`
-- **Type**: React + Vite (frontend-only, no backend)
-- **Description**: Immersive AAA game-style interactive car selection showcase for an exotic car dealership "VELOCE"
+- **Type**: Pure static HTML/CSS/JS — served by a minimal Node.js `http` server (`server.mjs`), zero build step
+- **Description**: Immersive AAA game-style interactive carousel showcase for exotic car dealership "VELOCE" (Template C)
+- **Dev command**: `node server.mjs` (reads `PORT` env var, falls back to 3000)
+- **Key files**: `index.html` (all markup, CSS, and JS inline), `server.mjs` (static file server)
 - **Features**:
-  - Full-screen black stage with perspective floor grid converging to center
-  - 3-car cinematic carousel: Lamborghini Temerario, Ferrari F8 Tributo, Porsche 911 GT3
-  - Depth-of-field blur/scale/opacity effects on side previews
-  - Cinematic spin-on/spin-off CSS animations on car transitions
-  - Transparent sticky navbar with logo, nav links, EN|AR, LOGIN
-  - "YOU CAN'T HIDE WHO YOU ARE" tagline overlay
-  - CONFIGURE NOW (cyan) and EXPLORE DETAILS (ghost) CTAs
-  - Geometric < > nav arrows
-  - Minimap with glowing car profile thumbnails
-  - Car spec overlays (engine, HP, top speed, acceleration)
-  - Keyboard arrow navigation
+  - Absolute black (#000000) background, no grids
+  - 3-car horizontal carousel: Lamborghini Temerario, Ferrari F8 Tributo, Porsche 911 GT3
+  - Center car: scale 1.0, opacity 1.0, electric-cyan (#00E6FF) radial glow beneath tires
+  - Side cars: scale 0.7, opacity 0.4, 2.5px blur
+  - CSS `transition: all 0.5s ease-in-out` for all carousel movements
+  - Massive car-name watermark (opacity ~0.04) behind active car
+  - Dynamic specs row (HP, Top Speed, 0–60) updates on every navigation
+  - CONFIGURE NOW (solid cyan, clip-path polygon) CTA
+  - EXPLORE DETAILS ghost CTA
+  - `<` `>` navigation arrows fixed at far left/right of viewport
+  - Keyboard ArrowLeft / ArrowRight support
+  - Transparent car effect via `mix-blend-mode: screen` + radial-gradient mask
+  - VELOCE navbar with hexagon logo, nav links, EN|AR, LOGIN
 
 ### API Server (`artifacts/api-server`)
 - **Preview Path**: `/api`

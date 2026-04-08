@@ -1,16 +1,561 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>Exotic Car Showcase</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELOCE — Exotic Car Showcase</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      color: #fff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =====================
+       NAVBAR
+       ===================== */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 52px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, transparent 100%);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    .logo-text {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.3em;
+      color: #fff;
+    }
+
+    .nav-links { display: flex; gap: 44px; }
+    .nav-link {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      color: rgba(255,255,255,0.55);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: #00E6FF; }
+
+    .nav-right { display: flex; align-items: center; gap: 28px; }
+    .nav-lang {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.4);
+    }
+    .nav-lang .sep { margin: 0 5px; color: rgba(255,255,255,0.18); }
+    .nav-login {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #00E6FF;
+      text-decoration: none;
+      text-transform: uppercase;
+      border: 1px solid rgba(0,230,255,0.4);
+      padding: 7px 20px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .nav-login:hover { background: rgba(0,230,255,0.1); border-color: #00E6FF; }
+
+    /* =====================
+       SHOWCASE ROOT
+       ===================== */
+    .showcase {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =====================
+       WATERMARK
+       ===================== */
+    .watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -54%);
+      z-index: 1;
+      font-size: clamp(72px, 16vw, 200px);
+      font-weight: 900;
+      color: rgba(255,255,255,0.04);
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .watermark.fading { opacity: 0; }
+
+    /* =====================
+       CAROUSEL TRACK
+       ===================== */
+    .carousel-track {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -56%);
+      z-index: 5;
+      width: 100%;
+      height: 60vh;
+    }
+
+    .car-item {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 54vw;
+      max-width: 760px;
+      transform: translate(-50%, -50%) scale(1);
+      transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out, filter 0.5s ease-in-out;
+      pointer-events: all;
+    }
+
+    .car-item.pos-center {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      filter: none;
+      z-index: 4;
+      cursor: default;
+    }
+
+    .car-item.pos-left {
+      transform: translate(calc(-50% - 42vw), -50%) scale(0.7);
+      opacity: 0.4;
+      filter: blur(2.5px);
+      z-index: 3;
+      cursor: pointer;
+    }
+
+    .car-item.pos-right {
+      transform: translate(calc(-50% + 42vw), -50%) scale(0.7);
+      opacity: 0.4;
+      filter: blur(2.5px);
+      z-index: 3;
+      cursor: pointer;
+    }
+
+    /* Transparent PNG effect via CSS */
+    .car-img {
+      width: 100%;
+      height: auto;
+      max-height: 56vh;
+      object-fit: contain;
+      display: block;
+      mix-blend-mode: screen;
+      filter: brightness(1.35) contrast(1.1) saturate(1.15);
+      -webkit-mask-image: radial-gradient(
+        ellipse 92% 82% at 50% 52%,
+        black 28%,
+        rgba(0,0,0,0.88) 50%,
+        rgba(0,0,0,0.35) 70%,
+        transparent 86%
+      );
+      mask-image: radial-gradient(
+        ellipse 92% 82% at 50% 52%,
+        black 28%,
+        rgba(0,0,0,0.88) 50%,
+        rgba(0,0,0,0.35) 70%,
+        transparent 86%
+      );
+    }
+
+    /* Tire glow - cyan halo under the active car */
+    .car-glow {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 65%;
+      height: 22px;
+      background: radial-gradient(ellipse at center, rgba(0,230,255,1) 0%, rgba(0,230,255,0.45) 38%, transparent 72%);
+      filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease-in-out;
+    }
+    .car-item.pos-center .car-glow { opacity: 1; }
+
+    /* =====================
+       INFO PANEL
+       ===================== */
+    .info-panel {
+      position: absolute;
+      bottom: 19%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      white-space: nowrap;
+    }
+    .info-panel.fading { opacity: 0; }
+
+    .car-make {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.42em;
+      color: rgba(255,255,255,0.32);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .car-model {
+      font-size: clamp(22px, 3.2vw, 46px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1;
+      margin-bottom: 22px;
+    }
+
+    .specs-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+    }
+
+    .spec { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .spec-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: rgba(255,255,255,0.28);
+      text-transform: uppercase;
+    }
+    .spec-value {
+      font-size: 21px;
+      font-weight: 800;
+      color: #00E6FF;
+      letter-spacing: -0.01em;
+    }
+
+    .spec-sep {
+      width: 1px;
+      height: 30px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* =====================
+       CTA BUTTONS
+       ===================== */
+    .cta-block {
+      position: absolute;
+      bottom: 7.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .btn-configure {
+      background: #00E6FF;
+      color: #000;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      border: none;
+      padding: 15px 40px;
+      cursor: pointer;
+      clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+      transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+    .btn-configure:hover {
+      background: #33edff;
+      box-shadow: 0 0 32px rgba(0,230,255,0.4);
+      transform: translateY(-2px);
+    }
+    .btn-configure:active { transform: translateY(0); }
+
+    .btn-explore {
+      background: transparent;
+      color: rgba(255,255,255,0.7);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 14px 36px;
+      cursor: pointer;
+      clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+      transition: border-color 0.2s, color 0.2s, transform 0.15s;
+    }
+    .btn-explore:hover {
+      border-color: rgba(255,255,255,0.5);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .btn-explore:active { transform: translateY(0); }
+
+    /* =====================
+       NAV ARROWS
+       ===================== */
+    .nav-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+      width: 56px;
+      height: 56px;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      user-select: none;
+    }
+    .nav-arrow:hover {
+      border-color: #00E6FF;
+      color: #00E6FF;
+      background: rgba(0,230,255,0.08);
+    }
+    .nav-arrow-left { left: 24px; }
+    .nav-arrow-right { right: 24px; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="#" class="logo">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+        <polygon points="16,2 30,9 30,23 16,30 2,23 2,9" stroke="#00E6FF" stroke-width="1.5" fill="none"/>
+        <polygon points="16,8 24,12 24,20 16,24 8,20 8,12" fill="#00E6FF" opacity="0.28"/>
+        <circle cx="16" cy="16" r="3" fill="#00E6FF"/>
+      </svg>
+      <span class="logo-text">VELOCE</span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#" class="nav-link">Showroom</a>
+      <a href="#" class="nav-link">Sourcing</a>
+      <a href="#" class="nav-link">Contact</a>
+    </nav>
+
+    <div class="nav-right">
+      <span class="nav-lang">EN<span class="sep">|</span>AR</span>
+      <a href="#" class="nav-login">Login</a>
+    </div>
+  </nav>
+
+  <!-- SHOWCASE -->
+  <div class="showcase">
+
+    <!-- Watermark name behind cars -->
+    <div class="watermark" id="watermark">TEMERARIO</div>
+
+    <!-- Carousel -->
+    <div class="carousel-track" id="carouselTrack">
+      <div class="car-item" data-index="0">
+        <img class="car-img" id="img-0" src="" alt="" />
+        <div class="car-glow"></div>
+      </div>
+      <div class="car-item" data-index="1">
+        <img class="car-img" id="img-1" src="" alt="" />
+        <div class="car-glow"></div>
+      </div>
+      <div class="car-item" data-index="2">
+        <img class="car-img" id="img-2" src="" alt="" />
+        <div class="car-glow"></div>
+      </div>
+    </div>
+
+    <!-- Info panel -->
+    <div class="info-panel" id="infoPanel">
+      <div class="car-make" id="carMake">Lamborghini</div>
+      <div class="car-model" id="carModel">Temerario</div>
+      <div class="specs-row">
+        <div class="spec">
+          <span class="spec-label">Horsepower</span>
+          <span class="spec-value" id="specHp">920 HP</span>
+        </div>
+        <div class="spec-sep"></div>
+        <div class="spec">
+          <span class="spec-label">Top Speed</span>
+          <span class="spec-value" id="specSpeed">217 MPH</span>
+        </div>
+        <div class="spec-sep"></div>
+        <div class="spec">
+          <span class="spec-label">0 – 60 MPH</span>
+          <span class="spec-value" id="specAcc">2.7s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTAs -->
+    <div class="cta-block">
+      <button class="btn-configure">Configure Now</button>
+      <button class="btn-explore">Explore Details &rsaquo;</button>
+    </div>
+  </div>
+
+  <!-- Navigation Arrows -->
+  <button class="nav-arrow nav-arrow-left" id="btnPrev" aria-label="Previous car">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+  </button>
+  <button class="nav-arrow nav-arrow-right" id="btnNext" aria-label="Next car">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </button>
+
+  <script>
+    const CARS = [
+      {
+        make:      'Lamborghini',
+        model:     'Temerario',
+        watermark: 'TEMERARIO',
+        hp:        '920 HP',
+        speed:     '217 MPH',
+        acc:       '2.7s',
+        img:       'https://images.unsplash.com/photo-1580274455191-1c62238fa333?auto=format&fit=crop&w=1400&q=90',
+      },
+      {
+        make:      'Ferrari',
+        model:     'F8 Tributo',
+        watermark: 'F8 TRIBUTO',
+        hp:        '710 HP',
+        speed:     '211 MPH',
+        acc:       '2.9s',
+        img:       'https://images.unsplash.com/photo-1592198084033-aade902d1aae?auto=format&fit=crop&w=1400&q=90',
+      },
+      {
+        make:      'Porsche',
+        model:     '911 GT3',
+        watermark: '911 GT3',
+        hp:        '503 HP',
+        speed:     '198 MPH',
+        acc:       '3.2s',
+        img:       'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=1400&q=90',
+      },
+    ];
+
+    let current    = 0;
+    let isAnimating = false;
+
+    const items     = document.querySelectorAll('.car-item');
+    const infoPanel = document.getElementById('infoPanel');
+    const watermark = document.getElementById('watermark');
+
+    /* Position calculation: 0=center, 1=right, n-1=left */
+    function getPos(i) {
+      const n    = CARS.length;
+      const diff = (i - current + n) % n;
+      if (diff === 0)     return 'pos-center';
+      if (diff === n - 1) return 'pos-left';
+      return 'pos-right';
+    }
+
+    function renderPositions() {
+      items.forEach((el, i) => {
+        el.className = 'car-item ' + getPos(i);
+      });
+    }
+
+    function setImages() {
+      items.forEach((el, i) => {
+        const img = el.querySelector('.car-img');
+        img.src = CARS[i].img;
+        img.alt = CARS[i].make + ' ' + CARS[i].model;
+      });
+    }
+
+    function updateInfo(car) {
+      document.getElementById('carMake').textContent  = car.make;
+      document.getElementById('carModel').textContent = car.model;
+      document.getElementById('specHp').textContent    = car.hp;
+      document.getElementById('specSpeed').textContent = car.speed;
+      document.getElementById('specAcc').textContent   = car.acc;
+    }
+
+    function navigate(dir) {
+      if (isAnimating) return;
+      isAnimating = true;
+
+      /* Fade out panel + watermark */
+      infoPanel.classList.add('fading');
+      watermark.classList.add('fading');
+
+      setTimeout(() => {
+        current = dir === 'next'
+          ? (current + 1) % CARS.length
+          : (current - 1 + CARS.length) % CARS.length;
+
+        renderPositions();
+        updateInfo(CARS[current]);
+        watermark.textContent = CARS[current].watermark;
+
+        infoPanel.classList.remove('fading');
+        watermark.classList.remove('fading');
+      }, 220);
+
+      setTimeout(() => { isAnimating = false; }, 580);
+    }
+
+    /* Click side cars to navigate */
+    items.forEach(el => {
+      el.addEventListener('click', () => {
+        if (el.classList.contains('pos-left'))  navigate('prev');
+        if (el.classList.contains('pos-right')) navigate('next');
+      });
+    });
+
+    /* Arrow buttons */
+    document.getElementById('btnPrev').addEventListener('click', () => navigate('prev'));
+    document.getElementById('btnNext').addEventListener('click', () => navigate('next'));
+
+    /* Keyboard */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft')  navigate('prev');
+      if (e.key === 'ArrowRight') navigate('next');
+    });
+
+    /* Boot */
+    setImages();
+    renderPositions();
+    updateInfo(CARS[current]);
+  </script>
+</body>
 </html>
